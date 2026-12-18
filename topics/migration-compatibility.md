@@ -2,7 +2,7 @@
 title: Migration compatibility
 description: What Valkey needs from a source server to migrate its data, and the errors that show a method won't work
 ---
- 
+
 This page lists what Valkey needs from a source server for each migration method.
 To find out which methods your source server supports, run the checks in [Migration to Valkey](migration.md#find-the-method-for-your-source-server).
 
@@ -61,6 +61,8 @@ Bitmaps, HyperLogLogs, and geospatial indexes are stored as strings and sorted s
 | `TYPE` replies `bitmap` | The key is copied as a string. |
 | `TYPE` replies `hyperloglog` | The key is skipped. Rebuild it on Valkey from your source data. |
 | Members of a set or sorted set expire individually | The members are copied without their expiration. |
+| Hash fields expire individually | The fields are copied without their expiration. |
+| A stream has consumer groups | The entries are copied, but the consumer groups aren't, including their pending entries and last-delivered IDs. Before consumers connect, create each group on Valkey with `XGROUP CREATE <key> <group> <last-delivered-id>`, using the ID that `XINFO GROUPS` shows on the source server. Entries that were pending on the source server aren't delivered again. |
 
 ## Modules
 
